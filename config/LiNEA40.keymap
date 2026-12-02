@@ -205,6 +205,20 @@
             bindings = <&kp>, <&kp>;
         };
 
+        encoder_inertia: encoder_inertia_scroll {
+            compatible = "zmk,behavior-encoder-inertia-scroll";
+            #sensor-binding-cells = <2>;
+            scroll-units-per-turn = <16>;
+            start-rpm = <75>;
+            min-events = <3>;
+            tick-ms = <8>;
+            decay-permille = <990>;
+            friction-milli = <67>;
+            stop-units-per-second = <5>;
+            max-coast-ms = <1600>;
+            max-units-per-second = <200>;
+        };
+
         mouse_scrl: mouse_wheel_scrl {
             compatible = "zmk,behavior-sensor-rotate-var";
             #sensor-binding-cells = <2>;
@@ -379,7 +393,7 @@
 &kp TAB           &kp LEFT_ALT  &none  &mtkana LEFT_GUI 0  &kp LCTRL  &kp SPACE    &lt 3 BACKSPACE  &lt 2 RETURN         &mo 4      &kp RIGHT_COMMAND  &kp RIGHT_ALT
             >;
 
-            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
+            sensor-bindings = <&encoder_inertia SCRL_DOWN SCRL_UP>;
         };
 
         MOUSE {
@@ -390,7 +404,7 @@
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans            &trans  &trans  &trans
             >;
 
-            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
+            sensor-bindings = <&encoder_inertia SCRL_DOWN SCRL_UP>;
         };
 
         MOVEANDNUM {
@@ -401,7 +415,7 @@
 &trans             &trans           &trans           &trans           &trans           &trans    &trans  &trans                            &trans           &trans           &trans
             >;
 
-            sensor-bindings = <&mouse_scrl SCRL_RIGHT SCRL_LEFT>;
+            sensor-bindings = <&encoder_inertia SCRL_RIGHT SCRL_LEFT>;
         };
 
         MARK {
@@ -443,5 +457,12 @@
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans          &trans  &trans  &trans
             >;
         };
+    };
+};
+
+/ {
+    encoder_inertia_listener {
+        compatible = "zmk,input-listener";
+        device = <&encoder_inertia>;
     };
 };
