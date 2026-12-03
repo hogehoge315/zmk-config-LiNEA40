@@ -3,6 +3,8 @@
 
 &zip_temp_layer {
     require-prior-idle-ms = <200>;
+    // Keep AML active for the existing mouse click and navigation combos.
+    excluded-positions = <6 7 8 16 17 18>; // U I O J K L
 };
 &default_transform {
     col-offset = <6>;
@@ -72,5 +74,5 @@
 &trackball_listener {
     status = "okay";
     device = <&trackball>;
-    input-processors = <&zip_temp_layer 1 350>;
+    input-processors = <&zip_temp_layer 1 600>;
 };
