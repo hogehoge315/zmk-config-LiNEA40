@@ -25,7 +25,7 @@ jobs:
     container:
       image: zmkfirmware/zmk-build-arm:stable
     needs: matrix
-    name: Build
+    name: Build (${{ matrix.artifact-name || matrix.shield }})
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.matrix.outputs.build_matrix) }}
@@ -71,6 +71,32 @@ jobs:
             cp -R config/* "${{ env.base_dir }}/config/"
           fi
 
+      - name: Set experimental scroll resolution
+        if: ${{ matrix.scroll-resolution != null }}
+        env:
+          SCROLL_RESOLUTION: ${{ matrix.scroll-resolution }}
+        working-directory: ${{ env.base_dir }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          value = int(os.environ["SCROLL_RESOLUTION"])
+          if not 19 <= value <= 655350:
+              raise SystemExit("Invalid scroll resolution")
+          path = Path("config/boards/shields/LiNEA40/LiNEA40_right.conf")
+          contents, count = re.subn(
+              r"(?m)^CONFIG_ZMK_POINTING_SCROLL_RESOLUTION=\d+$",
+              f"CONFIG_ZMK_POINTING_SCROLL_RESOLUTION={value}",
+              path.read_text(),
+          )
+          if count != 1:
+              raise SystemExit("Expected exactly one scroll resolution setting")
+          path.write_text(contents)
+          print(f"Building scroll resolution {value}")
+          PY
+
       - name: Cache west modules
         uses: actions/cache@v4
         continue-on-error: true
@@ -109,6 +135,14 @@ jobs:
         working-directory: ${{ env.base_dir }}
         shell: sh -x {0}
         run: west build -s zmk/app -d "${{ env.build_dir }}" -b "${{ matrix.board }}" ${{ env.extra_west_args }} -- -DZMK_CONFIG=${{ env.base_dir }}/config ${{ env.extra_cmake_args }} ${{ matrix.cmake-args }}
+
+      - name: Verify compiled scroll resolution
+        if: ${{ matrix.scroll-resolution != null }}
+        env:
+          SCROLL_RESOLUTION: ${{ matrix.scroll-resolution }}
+        run: |
+          grep -Fx "CONFIG_ZMK_POINTING_SCROLL_RESOLUTION=${SCROLL_RESOLUTION}" "${{ env.build_dir }}/zephyr/.config"
+          grep -Fx "CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y" "${{ env.build_dir }}/zephyr/.config"
 
       - name: ${{ env.display_name }} Kconfig file
         run: |

@@ -1,19 +1,39 @@
-# This file generates the GitHub Actions matrix.
-# For simple board + shield combinations, add them to the top level board and
-# shield arrays, for more control, add individual board + shield combinations
-# to the `include` property.
-# include:
-#   - board: nice_nano_v2
-#     shield: corne_left
-#     cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=y
-#     artifact-name: corne_central
-
+# Experimental right-side UF2 variants. Existing left firmware is compatible.
+# Only the declared physical scroll resolution differs between variants.
 include:
-  - board: seeeduino_xiao_ble
-    shield: LiNEA40_left rgbled_adapter
   - board: seeeduino_xiao_ble
     shield: LiNEA40_right rgbled_adapter
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y
+    scroll-resolution: 30
+    artifact-name: LiNEA40_right_scroll_30
   - board: seeeduino_xiao_ble
-    shield: settings_reset
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    scroll-resolution: 40
+    artifact-name: LiNEA40_right_scroll_40
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    scroll-resolution: 50
+    artifact-name: LiNEA40_right_scroll_50
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    scroll-resolution: 60
+    artifact-name: LiNEA40_right_scroll_60
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    scroll-resolution: 80
+    artifact-name: LiNEA40_right_scroll_80
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    scroll-resolution: 120
+    artifact-name: LiNEA40_right_scroll_120
