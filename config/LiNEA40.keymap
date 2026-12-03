@@ -67,6 +67,12 @@
             //スクロール方向を逆転,,,,,,,,,,,,,,,,,,,,,,
             <&zip_xy_to_scroll_mapper>;
     };
+
+    // Preserve the original driver policy: no AML activation in precision mode.
+    // No processors here, so the sensor's existing 400 CPI output is unchanged.
+    snipe_no_aml {
+        layers = <2>;
+    };
 };
 
 / {

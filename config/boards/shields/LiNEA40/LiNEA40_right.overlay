@@ -1,4 +1,9 @@
 #include "LiNEA40.dtsi"
+#include <input/processors.dtsi>
+
+&zip_temp_layer {
+    require-prior-idle-ms = <200>;
+};
 &default_transform {
     col-offset = <6>;
 };
@@ -57,7 +62,7 @@
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&xiao_d 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>; //MOT-D6
-        automouse-layer = <1>;
+        automouse-layer = <0>; // AML is managed by the input processor
         snipe-layers = <2>;
         scroll-layers = <5>;
         //scroll-layers = <4 5 6>;
@@ -67,4 +72,5 @@
 &trackball_listener {
     status = "okay";
     device = <&trackball>;
+    input-processors = <&zip_temp_layer 1 350>;
 };
