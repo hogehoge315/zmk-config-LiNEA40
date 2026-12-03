@@ -1,0 +1,13 @@
+description: Direct rotary encoder scrolling from angular samples; no inertia or prediction
+compatible: "zmk,behavior-encoder-direct-scroll"
+properties:
+  "#sensor-binding-cells":
+    type: int
+    required: true
+    const: 2
+  scroll-units-per-turn:
+    type: int
+    default: 12
+sensor-binding-cells:
+  - param1
+  - param2
