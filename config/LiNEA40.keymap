@@ -208,7 +208,7 @@
         encoder_direct: encoder_direct_scroll {
             compatible = "zmk,behavior-encoder-direct-scroll";
             #sensor-binding-cells = <2>;
-            scroll-units-per-turn = <12>;
+            scroll-units-per-turn = <24>;
         };
 
         mouse_scrl: mouse_wheel_scrl {
