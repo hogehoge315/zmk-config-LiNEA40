@@ -254,11 +254,8 @@
         };
 
         mouse_scrl: mouse_wheel_scrl {
-            compatible = "zmk,behavior-sensor-rotate-var";
+            compatible = "zmk,behavior-encoder-direct-scroll";
             #sensor-binding-cells = <2>;
-            bindings = <&msc>, <&msc>;
-
-            tap-ms = <20>;
         };
 
         mtkana: mtkana {

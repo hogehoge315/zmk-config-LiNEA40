@@ -15,17 +15,47 @@ include:
   - board: seeeduino_xiao_ble
     shield: LiNEA40_right rgbled_adapter
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=1
-    artifact-name: LiNEA40-right-A-mac144-short
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=14 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=1
+    artifact-name: LiNEA40-right-A-mac144-short-enc14
   - board: seeeduino_xiao_ble
     shield: LiNEA40_right rgbled_adapter
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=2
-    artifact-name: LiNEA40-right-B-mac144-quicker
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=16 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=1
+    artifact-name: LiNEA40-right-A-mac144-short-enc16
   - board: seeeduino_xiao_ble
     shield: LiNEA40_right rgbled_adapter
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=3
-    artifact-name: LiNEA40-right-C-mac144-quickest
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=18 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=1
+    artifact-name: LiNEA40-right-A-mac144-short-enc18
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=14 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=2
+    artifact-name: LiNEA40-right-B-mac144-quicker-enc14
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=16 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=2
+    artifact-name: LiNEA40-right-B-mac144-quicker-enc16
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=18 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=2
+    artifact-name: LiNEA40-right-B-mac144-quicker-enc18
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=14 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=3
+    artifact-name: LiNEA40-right-C-mac144-quickest-enc14
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=16 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=3
+    artifact-name: LiNEA40-right-C-mac144-quickest-enc16
+  - board: seeeduino_xiao_ble
+    shield: LiNEA40_right rgbled_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LINEA40_ENCODER_DETENTS_PER_TURN=18 -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=3
+    artifact-name: LiNEA40-right-C-mac144-quickest-enc18
   - board: seeeduino_xiao_ble
     shield: settings_reset

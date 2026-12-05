@@ -147,3 +147,10 @@
                             &zip_scroll_scaler 15 4 &tab_hi_res>;
     };
 };
+
+/ {
+    encoder_scroll_listener {
+        compatible = "zmk,input-listener";
+        device = <&mouse_scrl>;
+    };
+};

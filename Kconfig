@@ -4,3 +4,8 @@ config LINEA40_MAC_NATIVE_SCROLL
     help
       Describe 144 counts per physical unit on both wheel axes and emit
       16 substeps per original detent, without a host feature request.
+
+config LINEA40_ENCODER_DETENTS_PER_TURN
+    int "Wheel detents per encoder revolution"
+    range 1 120
+    default 16
