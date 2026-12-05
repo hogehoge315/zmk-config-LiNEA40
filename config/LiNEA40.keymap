@@ -15,7 +15,7 @@
     &trans &trans &trans &trans                     &trans &trans &trans                        &trans &trans &trans \
     &trans &trans &trans &tab_scroll TAB_VERTICAL   &trans &trans &tab_scroll TAB_LEFT_CLICK    &trans &trans &trans \
     &trans &trans &trans &tab_scroll TAB_HORIZONTAL &trans &trans &trans                        &trans &trans &trans \
-    &trans &kp LEFT_ALT &trans &trans &trans &trans &trans &trans &trans &trans &trans
+    &trans &alt_drag TAB_ALT_DRAG LEFT_ALT &trans &trans &trans &trans &trans &trans &trans &trans &trans
 
 #define MOUSE 1
 #define MARK 2
@@ -226,6 +226,14 @@
     };
 
     behaviors {
+        alt_drag: tab_alt_drag {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <175>;
+            flavor = "tap-preferred";
+            bindings = <&tab_scroll>, <&kp>;
+        };
+
         tab_lt: tab_layer_tap {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;

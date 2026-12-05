@@ -1,0 +1,6 @@
+config LINEA40_MAC_NATIVE_SCROLL
+    bool "Use a fixed physical wheel resolution for macOS"
+    depends on ZMK_POINTING && !ZMK_POINTING_SMOOTH_SCROLLING
+    help
+      Describe 144 counts per physical unit on both wheel axes and emit
+      16 substeps per original detent, without a host feature request.

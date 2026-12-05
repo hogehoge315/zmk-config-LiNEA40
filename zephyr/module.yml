@@ -1,5 +1,6 @@
 name: linea40-tab-scroll
 build:
   cmake: .
+  kconfig: Kconfig
   settings:
     dts_root: .

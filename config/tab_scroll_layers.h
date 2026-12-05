@@ -8,3 +8,4 @@
 #define TAB_LEFT_CLICK 11
 #define TAB_RIGHT_CLICK 12
 #define TAB_MIDDLE_CLICK 13
+#define TAB_ALT_DRAG 14

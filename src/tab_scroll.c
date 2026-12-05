@@ -14,6 +14,7 @@ static uint8_t active_layer;
 static uint8_t last_axis;
 static bool vertical, horizontal;
 static uint8_t held_buttons;
+static bool alt_dragging;
 
 static uint8_t button_mask(uint32_t key) {
     switch (key) {
@@ -46,7 +47,7 @@ static void select_layer(uint8_t next) {
 }
 
 static void refresh_mode(void) {
-    if (held_buttons) {
+    if (held_buttons || alt_dragging) {
         select_layer(TAB_DRAG);
     } else if (vertical && horizontal) {
         select_layer(last_axis);
@@ -80,10 +81,18 @@ static int on_press(struct zmk_behavior_binding *binding, struct zmk_behavior_bi
         if (!zmk_hid_is_pressed(F) && !zmk_hid_is_pressed(V)) {
             select_layer(TAB_FREE);
         }
+    } else if (active_layer && binding->param1 == TAB_ALT_DRAG) {
+        alt_dragging = true;
+        refresh_mode();
+        if (!(held_buttons & MB1)) {
+            report_buttons(MB1, event, true);
+        }
     } else if (active_layer && mask) {
         held_buttons |= mask;
         refresh_mode();
-        report_buttons(mask, event, true);
+        if (mask != MB1 || !alt_dragging) {
+            report_buttons(mask, event, true);
+        }
     } else if (active_layer) {
         update_axis(binding->param1, true);
     }
@@ -93,14 +102,24 @@ static int on_press(struct zmk_behavior_binding *binding, struct zmk_behavior_bi
 static int on_release(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     const uint8_t mask = button_mask(binding->param1);
     if (binding->param1 == TAB_GATE) {
-        if (held_buttons) {
-            report_buttons(held_buttons, event, false);
-            held_buttons = 0;
+        const uint8_t buttons = held_buttons | (alt_dragging ? MB1 : 0);
+        if (buttons) {
+            report_buttons(buttons, event, false);
         }
+        held_buttons = 0;
+        alt_dragging = false;
         vertical = horizontal = false;
         select_layer(0);
+    } else if (binding->param1 == TAB_ALT_DRAG && alt_dragging) {
+        alt_dragging = false;
+        if (!(held_buttons & MB1)) {
+            report_buttons(MB1, event, false);
+        }
+        refresh_mode();
     } else if (held_buttons & mask) {
-        report_buttons(mask, event, false);
+        if (mask != MB1 || !alt_dragging) {
+            report_buttons(mask, event, false);
+        }
         held_buttons &= ~mask;
         refresh_mode();
     } else if (active_layer) {

@@ -111,9 +111,14 @@ jobs:
               git -C "$repo" apply "$patch_file"
             fi
           }
+          # The cache may contain a previously patched dependency checkout.
+          git -C zmk restore --source=HEAD -- app/include/zmk/hid.h app/src/hid.c app/src/pointing/input_listener.c app/src/pointing/input_processor_scaler.c
+          git -C zmk-input-processor-scroll-inertia restore --source=HEAD -- src/input_processor_scroll_inertia.c
           apply_patch zmk zmk
           apply_patch zmk scaler
           apply_patch zmk-input-processor-scroll-inertia inertia
+          apply_patch zmk mac-wheel
+          apply_patch zmk-input-processor-scroll-inertia mac-coast
 
       - name: West Zephyr export
         working-directory: ${{ env.base_dir }}

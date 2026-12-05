@@ -1,0 +1,13 @@
+--- a/src/input_processor_scroll_inertia.c
++++ b/src/input_processor_scroll_inertia.c
+@@ -919,7 +919,9 @@
+     int16_t emit_x = 0, emit_y = 0;
+     int32_t sdiv = safe_scale_div(cfg->scale_div);
+     int x_factor = 1, y_factor = 1;
+-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
++#if IS_ENABLED(CONFIG_LINEA40_MAC_NATIVE_SCROLL)
++    x_factor = y_factor = 16;
++#elif IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+     const struct zmk_pointing_resolution_multipliers host =
+         zmk_pointing_resolution_multipliers_get_current_profile();
+     x_factor += host.hor_wheel;
