@@ -18,7 +18,8 @@ static int64_t remainder[2];
 /* At 24 encoder steps per turn, two steps distinguish a reversal from
  * an isolated opposite edge. A pause starts a fresh gesture. */
 #define REVERSAL_ANGLE (2 * ENCODER_TURN_UDEG / DT_PROP(DT_NODELABEL(left_encoder), steps))
-#define NEW_GESTURE_MS 100
+#define NEW_GESTURE_MS 250
+#define BOUNCE_RETURN_MS 5
 
 static int64_t filter_reversal(int64_t angle, int64_t now, uint8_t layer) {
     static int direction;
@@ -33,9 +34,19 @@ static int64_t filter_reversal(int64_t angle, int64_t now, uint8_t layer) {
         direction = sign;
         pending = 0;
     }
+    const int64_t elapsed = now - last_time;
     last_time = now;
     last_layer = layer;
     if (direction == sign) {
+        /* An immediate retrace of a pending edge adds no physical travel. */
+        if (pending && elapsed <= BOUNCE_RETURN_MS) {
+            const int64_t net = pending + angle;
+            if ((sign > 0 && net < 0) || (sign < 0 && net > 0)) {
+                pending = net;
+                return 0;
+            }
+            angle = net;
+        }
         pending = 0;
         return angle;
     }
