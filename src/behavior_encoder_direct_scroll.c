@@ -61,14 +61,17 @@ static int64_t filter_reversal(int64_t angle, int64_t now, uint8_t layer) {
     return angle;
 }
 
-/* Distribute measured travel over three reports. Keep two future slots;
- * new samples add to them, never extend the queue or predict more travel. */
-#define REPORT_INTERVAL_MS 8
+/* Estimate the duration of one encoder step, then interpolate only the
+ * distance already measured. All speeds use the same distance per turn. */
+#define REPORT_MS 4
+#define MAX_WINDOW_MS 48
+#define STEP_ANGLE (ENCODER_TURN_UDEG / DT_PROP(DT_NODELABEL(left_encoder), steps))
 static K_MUTEX_DEFINE(output_lock);
 static const struct device *wheel_device;
 static uint16_t wheel_axis;
-static int wheel_sign;
-static int due_next, due_last;
+static int wheel_sign, remaining;
+static int period_q8;
+static int64_t last_sample, last_output, deadline;
 
 static void send_units(int units) {
     if (units) {
@@ -76,37 +79,67 @@ static void send_units(int units) {
     }
 }
 
+static void advance_output(int64_t now) {
+    if (!remaining || now <= last_output) {
+        return;
+    }
+    const int part = now >= deadline ? remaining :
+        (int)((int64_t)remaining * (now - last_output) / (deadline - last_output));
+    send_units(part);
+    remaining -= part;
+    if (part) {
+        last_output = now;
+    }
+}
+
 static void deliver_due(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(wheel_work, deliver_due);
 
+static void schedule_output(int64_t now) {
+    if (remaining) {
+        k_work_schedule(&wheel_work, K_MSEC(CLAMP(deadline - now, 1, REPORT_MS)));
+    }
+}
+
 static void deliver_due(struct k_work *work) {
     k_mutex_lock(&output_lock, K_FOREVER);
-    send_units(due_next);
-    due_next = due_last;
-    due_last = 0;
-    if (due_next) {
-        k_work_schedule(&wheel_work, K_MSEC(REPORT_INTERVAL_MS));
-    }
+    const int64_t now = k_uptime_get();
+    advance_output(now);
+    schedule_output(now);
     k_mutex_unlock(&output_lock);
 }
 
-static void distribute(const struct device *dev, uint16_t axis, int units) {
+static void distribute(const struct device *dev, uint16_t axis, int units,
+                       int64_t timestamp, int64_t magnitude) {
     const int sign = units > 0 ? 1 : -1;
     k_mutex_lock(&output_lock, K_FOREVER);
+    const int64_t now = k_uptime_get();
+    const int64_t dt = timestamp - last_sample;
     if (axis != wheel_axis || sign != wheel_sign) {
-        /* A confirmed reversal or axis switch supersedes undelivered travel. */
-        due_next = due_last = 0;
+        remaining = 0;
+        period_q8 = 16 * 256;
+    } else {
+        advance_output(now);
+        if (dt >= NEW_GESTURE_MS) {
+            period_q8 = 16 * 256;
+        } else {
+            const int observed = CLAMP(MAX(dt, 0) * STEP_ANGLE * 256 / magnitude,
+                                       REPORT_MS * 256, MAX_WINDOW_MS * 256);
+            period_q8 += (observed - period_q8) / 2;
+        }
     }
+    last_sample = timestamp;
     wheel_device = dev;
     wheel_axis = axis;
     wheel_sign = sign;
-    const int third = units / 3;
-    send_units(units - 2 * third);
-    due_next += third;
-    due_last += third;
-    if (due_next) {
-        k_work_schedule(&wheel_work, K_MSEC(REPORT_INTERVAL_MS));
-    }
+
+    const int window = (period_q8 + 128) / 256;
+    const int first = (int)((int64_t)units * REPORT_MS / window);
+    send_units(first);
+    remaining += units - first;
+    last_output = now;
+    deadline = now + MAX(window - REPORT_MS, 1);
+    schedule_output(now);
     k_mutex_unlock(&output_lock);
 }
 
@@ -143,7 +176,7 @@ static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
             direction > 0 ? magnitude : -magnitude, CONFIG_LINEA40_ENCODER_DETENTS_PER_TURN * 120);
         if (units) {
             distribute(zmk_behavior_get_binding(binding->behavior_dev),
-                       horizontal ? REL_HWHEEL_HI_RES : REL_WHEEL_HI_RES, units);
+                       horizontal ? REL_HWHEEL_HI_RES : REL_WHEEL_HI_RES, units, event.timestamp, magnitude);
         }
     }
     return ZMK_BEHAVIOR_OPAQUE;
