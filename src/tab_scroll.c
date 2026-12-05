@@ -11,7 +11,7 @@
 /* Only one scroll layer is active. Turning it off also cancels its coast. */
 static uint8_t active_layer;
 static uint8_t last_axis;
-static bool vertical, horizontal, free_override;
+static bool vertical, horizontal;
 
 static void select_layer(uint8_t next) {
     if (next == active_layer) {
@@ -34,16 +34,13 @@ static void update_axis(uint8_t key, bool pressed) {
     case TAB_HORIZONTAL:
         horizontal = pressed;
         break;
-    case TAB_FREE:
-        free_override = pressed;
-        break;
     default:
         return;
     }
-    if (pressed && key != TAB_FREE) {
+    if (pressed) {
         last_axis = key;
     }
-    if (free_override || (!vertical && !horizontal)) {
+    if (!vertical && !horizontal) {
         select_layer(TAB_FREE);
     } else if (vertical && horizontal) {
         select_layer(last_axis);
@@ -65,7 +62,7 @@ static int on_press(struct zmk_behavior_binding *binding, struct zmk_behavior_bi
 
 static int on_release(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
     if (binding->param1 == TAB_GATE) {
-        vertical = horizontal = free_override = false;
+        vertical = horizontal = false;
         select_layer(0);
     } else if (active_layer) {
         update_axis(binding->param1, false);

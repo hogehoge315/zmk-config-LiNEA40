@@ -78,6 +78,7 @@
 };
 
 #include "../../../tab_scroll_layers.h"
+#include "tab_scroll_profiles.h"
 #include <dt-bindings/zmk/input_transform.h>
 
 / {
@@ -88,6 +89,7 @@
         axis = <0>;
         scale = <1>;
         scale-div = <32>;
+        TAB_COAST_PROPERTIES
     };
 
     inertia_vertical: inertia_vertical {
@@ -97,6 +99,7 @@
         axis = <1>;
         scale = <1>;
         scale-div = <32>;
+        TAB_COAST_PROPERTIES
     };
 
     inertia_horizontal: inertia_horizontal {
@@ -106,6 +109,7 @@
         axis = <2>;
         scale = <1>;
         scale-div = <32>;
+        TAB_COAST_PROPERTIES
     };
 };
 
