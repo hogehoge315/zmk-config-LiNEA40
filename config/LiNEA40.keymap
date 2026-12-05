@@ -8,6 +8,15 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
 
+#include "tab_scroll_layers.h"
+
+/* Mouse layer positions match the base layout and AML click combos. */
+#define TAB_MOUSE_BINDINGS \
+    &trans &trans &trans &trans                     &trans &trans &trans                        &trans &trans &trans \
+    &trans &trans &trans &tab_scroll TAB_VERTICAL   &trans &trans &tab_scroll TAB_LEFT_CLICK    &trans &trans &trans \
+    &trans &trans &trans &tab_scroll TAB_HORIZONTAL &trans &trans &trans                        &trans &trans &trans \
+    &trans &alt_drag TAB_ALT_DRAG LEFT_ALT &trans &trans &trans &trans &trans &trans &trans &trans &trans
+
 #define MOUSE 1
 #define MARK 2
 #define CURSOR 3
@@ -96,16 +105,28 @@
             layers = <1>;
         };
 
+        tab_mouse_right_click {
+            bindings = <&tab_scroll TAB_RIGHT_CLICK>;
+            key-positions = <16 17>;
+            layers = <TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
+        };
+
+        tab_mouse_middle_click {
+            bindings = <&tab_scroll TAB_MIDDLE_CLICK>;
+            key-positions = <16 17 18>;
+            layers = <TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
+        };
+
         mouse_back {
             bindings = <&mkp MB4>;
             key-positions = <6 7>;
-            layers = <1>;
+            layers = <1 TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
         };
 
         mouse_next {
             bindings = <&mkp MB5>;
             key-positions = <7 8>;
-            layers = <1>;
+            layers = <1 TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
         };
 
         insert {
@@ -205,6 +226,27 @@
     };
 
     behaviors {
+        alt_drag: tab_alt_drag {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <175>;
+            flavor = "tap-preferred";
+            bindings = <&tab_scroll>, <&kp>;
+        };
+
+        tab_lt: tab_layer_tap {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <175>;
+            bindings = <&tab_scroll>, <&kp>;
+        };
+
+        tab_scroll: tab_scroll {
+            compatible = "linea40,behavior-tab-scroll";
+            #binding-cells = <1>;
+        };
+
         re_kp: sensor_rotate_kp {
             compatible = "zmk,behavior-sensor-rotate-var";
             #sensor-binding-cells = <2>;
@@ -231,6 +273,13 @@
     };
 
     macros {
+        numpad_text: numpad_text {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap>,
+                       <&kp LS(A) &kp NUMBER_1 &kp NUMBER_8 &kp F &kp NUMBER_6 &kp C &kp NUMBER_4 &kp C &kp E &kp NUMBER_4>;
+        };
+
         screenshot: screenshot {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
@@ -382,7 +431,7 @@
 &kp Q             &kp W         &kp E  &kp R               &kp T                                    &kp Y         &kp U  &kp I      &kp O              &kp P
 &kp A             &kp S         &kp D  &kp F               &kp G                                    &kp H         &kp J  &kp K      &kp L              &kp MINUS
 &mt LEFT_SHIFT Z  &kp X         &kp C  &kp V               &kp B                                    &kp N         &kp M  &kp COMMA  &kp DOT            &mt RIGHT_SHIFT SLASH
-&kp TAB           &kp LEFT_ALT  &none  &mtkana LEFT_GUI 0  &kp LCTRL  &kp SPACE    &lt 3 BACKSPACE  &lt 2 RETURN         &mo 4      &kp RIGHT_COMMAND  &kp RIGHT_ALT
+&tab_lt TAB_GATE TAB  &kp LEFT_ALT  &none  &mtkana LEFT_GUI 0  &kp LCTRL  &kp SPACE    &lt 3 BACKSPACE  &lt 2 RETURN         &mo 4      &kp RIGHT_COMMAND  &kp RIGHT_ALT
             >;
 
             sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
@@ -423,7 +472,7 @@
 
         TENKEY {
             bindings = <
-&trans  &trans  &trans  &trans  &trans                    &kp PLUS   &kp ASTERISK  &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9
+&numpad_text  &trans  &trans  &trans  &trans                    &kp PLUS   &kp ASTERISK  &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9
 &trans  &trans  &trans  &trans  &trans                    &kp MINUS  &kp SLASH     &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6
 &trans  &trans  &trans  &trans  &trans                    &kp EQUAL  &kp COLON     &kp KP_NUMBER_1  &kp KP_NUMBER_2  &kp KP_NUMBER_3
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans                   &trans           &kp KP_NUMBER_0  &kp PERIOD
@@ -448,6 +497,24 @@
 &trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans          &trans  &trans  &trans
             >;
+        };
+        tab_mouse_free {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
+        };
+
+        tab_mouse_vertical {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
+        };
+
+        tab_mouse_horizontal {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
+        };
+        tab_mouse_drag {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
     };
 };

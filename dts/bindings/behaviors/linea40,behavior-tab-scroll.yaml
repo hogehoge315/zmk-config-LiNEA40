@@ -1,0 +1,3 @@
+description: Tab-held keypad and trackball scroll mode selector
+compatible: "linea40,behavior-tab-scroll"
+include: one_param.yaml

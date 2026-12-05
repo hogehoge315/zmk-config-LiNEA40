@@ -1,0 +1,31 @@
+--- a/src/input_processor_scroll_inertia.c
++++ b/src/input_processor_scroll_inertia.c
+@@ -75,6 +75,9 @@
+ 
+ #include <drivers/input_processor.h>
+ #include <zmk/hid.h>
++#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
++#include <zmk/pointing/resolution_multipliers.h>
++#endif
+ #include <zmk/endpoints.h>
+ #include <zmk/keymap.h>
+ #include <zmk/event_manager.h>
+@@ -915,8 +918,16 @@
+     /* Accumulate sub-unit values and emit integer scroll deltas */
+     int16_t emit_x = 0, emit_y = 0;
+     int32_t sdiv = safe_scale_div(cfg->scale_div);
+-    if (ax != AXIS_X) emit_y = accumulate_and_emit(data->vel_y, &data->accum_y, cfg, sdiv);
+-    if (ax != AXIS_Y) emit_x = accumulate_and_emit(data->vel_x, &data->accum_x, cfg, sdiv);
++    int x_factor = 1, y_factor = 1;
++#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
++    const struct zmk_pointing_resolution_multipliers host =
++        zmk_pointing_resolution_multipliers_get_current_profile();
++    x_factor += host.hor_wheel;
++    y_factor += host.wheel;
++#endif
++    /* Convert velocity before rounding: retain sub-detent motion at high resolution. */
++    if (ax != AXIS_X) emit_y = accumulate_and_emit(data->vel_y * y_factor, &data->accum_y, cfg, sdiv);
++    if (ax != AXIS_Y) emit_x = accumulate_and_emit(data->vel_x * x_factor, &data->accum_x, cfg, sdiv);
+ 
+     if (emit_x != 0 || emit_y != 0) {
+         int16_t out_x = emit_x;

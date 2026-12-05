@@ -1,0 +1,83 @@
+--- a/app/include/zmk/hid.h
++++ b/app/include/zmk/hid.h
+@@ -226,10 +226,18 @@
+     HID_FEATURE(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_ABS),
+ #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+     HID_USAGE(HID_USAGE_GD_WHEEL),
++#if IS_ENABLED(CONFIG_LINEA40_MAC_NATIVE_SCROLL)
++    /* 16128 logical / 112 physical = 144 counts per unit (16 x 9). */
++    HID_LOGICAL_MIN16(0x00, 0xC1),
++    HID_LOGICAL_MAX16(0x00, 0x3F),
++    HID_PHYSICAL_MIN8(0x90),
++    HID_PHYSICAL_MAX8(0x70),
++#else
+     HID_LOGICAL_MIN16(0xFF, -0x7F),
+     HID_LOGICAL_MAX16(0xFF, 0x7F),
+     HID_PHYSICAL_MIN8(0x00),
+     HID_PHYSICAL_MAX8(0x00),
++#endif
+     HID_REPORT_SIZE(0x10),
+     HID_REPORT_COUNT(0x01),
+     HID_INPUT(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_REL),
+@@ -242,10 +250,18 @@
+ #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+     HID_USAGE_PAGE(HID_USAGE_CONSUMER),
+     HID_USAGE16_SINGLE(HID_USAGE_CONSUMER_AC_PAN),
++#if IS_ENABLED(CONFIG_LINEA40_MAC_NATIVE_SCROLL)
++    /* 16128 logical / 112 physical = 144 counts per unit (16 x 9). */
++    HID_LOGICAL_MIN16(0x00, 0xC1),
++    HID_LOGICAL_MAX16(0x00, 0x3F),
++    HID_PHYSICAL_MIN8(0x90),
++    HID_PHYSICAL_MAX8(0x70),
++#else
+     HID_LOGICAL_MIN16(0xFF, -0x7F),
+     HID_LOGICAL_MAX16(0xFF, 0x7F),
+     HID_PHYSICAL_MIN8(0x00),
+     HID_PHYSICAL_MAX8(0x00),
++#endif
+     HID_REPORT_SIZE(0x10),
+     HID_REPORT_COUNT(0x01),
+     HID_INPUT(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_REL),
+--- a/app/src/pointing/input_listener.c
++++ b/app/src/pointing/input_listener.c
+@@ -88,7 +88,7 @@
+         } mouse;
+     };
+ 
+-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
++#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING) || IS_ENABLED(CONFIG_LINEA40_MAC_NATIVE_SCROLL)
+     int16_t wheel_remainder;
+     int16_t h_wheel_remainder;
+ #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+@@ -238,7 +238,7 @@
+     data->mode = INPUT_LISTENER_XY_DATA_MODE_NONE;
+ }
+ 
+-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
++#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING) || IS_ENABLED(CONFIG_LINEA40_MAC_NATIVE_SCROLL)
+ static void apply_resolution_scaling(struct input_listener_data *data, struct input_event *evt) {
+     if (evt->type != INPUT_EV_REL) {
+         return;
+@@ -249,9 +249,13 @@
+         return;
+     }
+ 
++#if IS_ENABLED(CONFIG_LINEA40_MAC_NATIVE_SCROLL)
++    const int factor = 16;
++#else
+     const struct zmk_pointing_resolution_multipliers host =
+         zmk_pointing_resolution_multipliers_get_current_profile();
+     const int factor = 1 + (vertical ? host.wheel : host.hor_wheel);
++#endif
+     if (evt->code == INPUT_REL_WHEEL || evt->code == INPUT_REL_HWHEEL) {
+         /* Legacy sources such as the encoder already report whole detents. */
+         evt->value = CLAMP(evt->value * factor, INT16_MIN, INT16_MAX);
+@@ -279,7 +283,7 @@
+         return;
+     }
+ 
+-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
++#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING) || IS_ENABLED(CONFIG_LINEA40_MAC_NATIVE_SCROLL)
+     apply_resolution_scaling(data, evt);
+ #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+ 
