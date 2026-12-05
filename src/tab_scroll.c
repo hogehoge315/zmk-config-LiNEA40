@@ -12,10 +12,25 @@
 /* Only one scroll layer is active. Turning it off also cancels its coast. */
 static uint8_t active_layer;
 static uint8_t last_axis;
-static bool vertical, horizontal, dragging;
-static const struct zmk_behavior_binding left_button = {
-    .behavior_dev = DEVICE_DT_NAME(DT_NODELABEL(mkp)), .param1 = MB1,
-};
+static bool vertical, horizontal;
+static uint8_t held_buttons;
+
+static uint8_t button_mask(uint32_t key) {
+    switch (key) {
+    case TAB_LEFT_CLICK: return MB1;
+    case TAB_RIGHT_CLICK: return MB2;
+    case TAB_MIDDLE_CLICK: return MB3;
+    default: return 0;
+    }
+}
+
+static void report_buttons(uint8_t mask, struct zmk_behavior_binding_event event, bool pressed) {
+    const struct zmk_behavior_binding buttons = {
+        .behavior_dev = DEVICE_DT_NAME(DT_NODELABEL(mkp)),
+        .param1 = mask,
+    };
+    zmk_behavior_invoke_binding(&buttons, event, pressed);
+}
 
 static void select_layer(uint8_t next) {
     if (next == active_layer) {
@@ -31,7 +46,7 @@ static void select_layer(uint8_t next) {
 }
 
 static void refresh_mode(void) {
-    if (dragging) {
+    if (held_buttons) {
         select_layer(TAB_DRAG);
     } else if (vertical && horizontal) {
         select_layer(last_axis);
@@ -60,14 +75,15 @@ static void update_axis(uint8_t key, bool pressed) {
 }
 
 static int on_press(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
+    const uint8_t mask = button_mask(binding->param1);
     if (binding->param1 == TAB_GATE) {
         if (!zmk_hid_is_pressed(F) && !zmk_hid_is_pressed(V)) {
             select_layer(TAB_FREE);
         }
-    } else if (active_layer && binding->param1 == TAB_DRAG) {
-        dragging = true;
+    } else if (active_layer && mask) {
+        held_buttons |= mask;
         refresh_mode();
-        zmk_behavior_invoke_binding(&left_button, event, true);
+        report_buttons(mask, event, true);
     } else if (active_layer) {
         update_axis(binding->param1, true);
     }
@@ -75,19 +91,18 @@ static int on_press(struct zmk_behavior_binding *binding, struct zmk_behavior_bi
 }
 
 static int on_release(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
+    const uint8_t mask = button_mask(binding->param1);
     if (binding->param1 == TAB_GATE) {
-        if (dragging) {
-            dragging = false;
-            zmk_behavior_invoke_binding(&left_button, event, false);
+        if (held_buttons) {
+            report_buttons(held_buttons, event, false);
+            held_buttons = 0;
         }
         vertical = horizontal = false;
         select_layer(0);
-    } else if (binding->param1 == TAB_DRAG) {
-        if (dragging) {
-            dragging = false;
-            zmk_behavior_invoke_binding(&left_button, event, false);
-            refresh_mode();
-        }
+    } else if (held_buttons & mask) {
+        report_buttons(mask, event, false);
+        held_buttons &= ~mask;
+        refresh_mode();
     } else if (active_layer) {
         update_axis(binding->param1, false);
     }

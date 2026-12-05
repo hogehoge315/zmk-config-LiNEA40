@@ -10,11 +10,12 @@
 
 #include "tab_scroll_layers.h"
 
-#define TAB_PAD_BINDINGS \
-    &trans  &trans  &trans  &trans  &trans  &kp PLUS  &kp ASTERISK  &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9 \
-    &trans  &trans  &trans  &tab_scroll TAB_VERTICAL  &trans  &kp MINUS  &kp SLASH  &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6 \
-    &trans  &trans  &trans  &tab_scroll TAB_HORIZONTAL  &trans  &kp EQUAL  &kp COLON  &kp KP_NUMBER_1  &kp KP_NUMBER_2  &kp KP_NUMBER_3 \
-    &trans  &tab_scroll TAB_DRAG  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp KP_NUMBER_0  &kp PERIOD
+/* Mouse layer positions match the base layout and AML click combos. */
+#define TAB_MOUSE_BINDINGS \
+    &trans &trans &trans &trans                     &trans &trans &trans                        &trans &trans &trans \
+    &trans &trans &trans &tab_scroll TAB_VERTICAL   &trans &trans &tab_scroll TAB_LEFT_CLICK    &trans &trans &trans \
+    &trans &trans &trans &tab_scroll TAB_HORIZONTAL &trans &trans &trans                        &trans &trans &trans \
+    &trans &kp LEFT_ALT &trans &trans &trans &trans &trans &trans &trans &trans &trans
 
 #define MOUSE 1
 #define MARK 2
@@ -104,16 +105,28 @@
             layers = <1>;
         };
 
+        tab_mouse_right_click {
+            bindings = <&tab_scroll TAB_RIGHT_CLICK>;
+            key-positions = <16 17>;
+            layers = <TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
+        };
+
+        tab_mouse_middle_click {
+            bindings = <&tab_scroll TAB_MIDDLE_CLICK>;
+            key-positions = <16 17 18>;
+            layers = <TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
+        };
+
         mouse_back {
             bindings = <&mkp MB4>;
             key-positions = <6 7>;
-            layers = <1>;
+            layers = <1 TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
         };
 
         mouse_next {
             bindings = <&mkp MB5>;
             key-positions = <7 8>;
-            layers = <1>;
+            layers = <1 TAB_FREE TAB_VERTICAL TAB_HORIZONTAL TAB_DRAG>;
         };
 
         insert {
@@ -470,23 +483,23 @@
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans          &trans  &trans  &trans
             >;
         };
-        tab_pad_free {
-            bindings = <TAB_PAD_BINDINGS>;
-            sensor-bindings = <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>;
+        tab_mouse_free {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
 
-        tab_pad_vertical {
-            bindings = <TAB_PAD_BINDINGS>;
-            sensor-bindings = <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>;
+        tab_mouse_vertical {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
 
-        tab_pad_horizontal {
-            bindings = <TAB_PAD_BINDINGS>;
-            sensor-bindings = <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>;
+        tab_mouse_horizontal {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
-        tab_pad_drag {
-            bindings = <TAB_PAD_BINDINGS>;
-            sensor-bindings = <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>;
+        tab_mouse_drag {
+            bindings = <TAB_MOUSE_BINDINGS>;
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
     };
 };
