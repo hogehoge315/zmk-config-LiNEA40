@@ -112,6 +112,7 @@ jobs:
             fi
           }
           apply_patch zmk zmk
+          apply_patch zmk scaler
           apply_patch zmk-input-processor-scroll-inertia inertia
 
       - name: West Zephyr export
