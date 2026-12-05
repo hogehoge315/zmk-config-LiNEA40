@@ -64,7 +64,7 @@ static int64_t filter_reversal(int64_t angle, int64_t now, uint8_t layer) {
 /* Estimate the duration of one encoder step, then interpolate only the
  * distance already measured. All speeds use the same distance per turn. */
 #define REPORT_MS 4
-#define MAX_WINDOW_MS 48
+#define MAX_WINDOW_MS 72
 #define STEP_ANGLE (ENCODER_TURN_UDEG / DT_PROP(DT_NODELABEL(left_encoder), steps))
 static K_MUTEX_DEFINE(output_lock);
 static const struct device *wheel_device;
