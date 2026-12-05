@@ -5,6 +5,7 @@
 #include <zephyr/input/input.h>
 #include <dt-bindings/zmk/pointing.h>
 #include <zmk/behavior.h>
+#include <zmk/keymap.h>
 #include "encoder_direct_math.h"
 
 /* The macOS input listener consumes 120 fine wheel units per detent. */
@@ -25,6 +26,17 @@ static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
                    enum behavior_sensor_binding_process_mode mode) {
     if (mode != BEHAVIOR_SENSOR_BINDING_PROCESS_MODE_TRIGGER) {
         return ZMK_BEHAVIOR_TRANSPARENT;
+    }
+    /* Stock rotate bindings fall through between whole media-key triggers. */
+    const uint8_t media_layers[] = {
+        DT_NODE_CHILD_IDX(DT_NODELABEL(encoder_volume_layer)),
+        DT_NODE_CHILD_IDX(DT_NODELABEL(encoder_brightness_layer)),
+    };
+    for (size_t i = 0; i < ARRAY_SIZE(media_layers); ++i) {
+        if (media_layers[i] > event.layer &&
+            zmk_keymap_layer_active(media_layers[i])) {
+            return ZMK_BEHAVIOR_OPAQUE;
+        }
     }
     const uint32_t param = sample_angle > 0 ? binding->param1 : binding->param2;
     const bool horizontal = MOVE_X_DECODE(param) != 0;
