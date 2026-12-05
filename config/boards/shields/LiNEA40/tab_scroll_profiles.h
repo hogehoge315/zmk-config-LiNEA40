@@ -1,33 +1,20 @@
 #pragma once
 
-/* Build profiles 1/2, 3/4 and 5/6 share a decay curve.
- * Even profiles also arm on smaller, shorter flicks. */
+/* Original 01 arming thresholds and 8 ms tick for every build. */
 #ifndef TAB_SCROLL_PROFILE
-#define TAB_SCROLL_PROFILE 3
+#define TAB_SCROLL_PROFILE 2
 #endif
-#if TAB_SCROLL_PROFILE < 1 || TAB_SCROLL_PROFILE > 6
-#error "Unknown Tab scroll profile"
-#endif
-
-#if TAB_SCROLL_PROFILE <= 2
+#if TAB_SCROLL_PROFILE == 1
 #define TAB_DECAY 978
 #define TAB_FRICTION 100
-#elif TAB_SCROLL_PROFILE <= 4
-#define TAB_DECAY 990
-#define TAB_FRICTION 35
+#elif TAB_SCROLL_PROFILE == 2
+#define TAB_DECAY 974
+#define TAB_FRICTION 125
+#elif TAB_SCROLL_PROFILE == 3
+#define TAB_DECAY 970
+#define TAB_FRICTION 160
 #else
-#define TAB_DECAY 995
-#define TAB_FRICTION 18
-#endif
-
-#if TAB_SCROLL_PROFILE % 2 == 0
-#define TAB_START 24
-#define TAB_MOVE 48
-#define TAB_EVENTS 5
-#else
-#define TAB_START 40
-#define TAB_MOVE 80
-#define TAB_EVENTS 10
+#error "Unknown Tab scroll profile"
 #endif
 
 #define TAB_COAST_PROPERTIES \
@@ -35,6 +22,6 @@
     decay-slow = <TAB_DECAY>; \
     decay-tail = <TAB_DECAY>; \
     friction = <TAB_FRICTION>; \
-    start = <TAB_START>; \
-    move = <TAB_MOVE>; \
-    min-events = <TAB_EVENTS>;
+    start = <40>; \
+    move = <80>; \
+    min-events = <10>;

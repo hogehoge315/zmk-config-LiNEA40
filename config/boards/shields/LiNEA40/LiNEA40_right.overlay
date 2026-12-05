@@ -82,6 +82,14 @@
 #include <dt-bindings/zmk/input_transform.h>
 
 / {
+    /* Linux REL_WHEEL_HI_RES / REL_HWHEEL_HI_RES use 120 units per detent. */
+    tab_hi_res: tab_hi_res {
+        compatible = "zmk,input-processor-code-mapper";
+        #input-processor-cells = <0>;
+        type = <INPUT_EV_REL>;
+        map = <INPUT_REL_WHEEL 0x0b>, <INPUT_REL_HWHEEL 0x0c>;
+    };
+
     inertia_free: inertia_free {
         compatible = "zmk,input-processor-scroll-inertia";
         #input-processor-cells = <0>;
@@ -114,24 +122,28 @@
 };
 
 &trackball_listener {
+    tab_drag {
+        layers = <TAB_DRAG>;
+        /* Raw cursor motion, including while an axis key is held. */
+    };
     tab_free {
         layers = <TAB_FREE>;
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT
                             &zip_xy_to_scroll_mapper &inertia_free
-                            &zip_scroll_scaler 1 32>;
+                            &zip_scroll_scaler 15 4 &tab_hi_res>;
     };
 
     tab_vertical {
         layers = <TAB_VERTICAL>;
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT
                             &zip_xy_to_scroll_mapper &inertia_vertical
-                            &zip_scroll_scaler 1 32>;
+                            &zip_scroll_scaler 15 4 &tab_hi_res>;
     };
 
     tab_horizontal {
         layers = <TAB_HORIZONTAL>;
         input-processors = <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT
                             &zip_xy_to_scroll_mapper &inertia_horizontal
-                            &zip_scroll_scaler 1 32>;
+                            &zip_scroll_scaler 15 4 &tab_hi_res>;
     };
 };

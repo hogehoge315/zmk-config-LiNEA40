@@ -1,0 +1,73 @@
+--- a/app/src/pointing/input_listener.c
++++ b/app/src/pointing/input_listener.c
+@@ -240,26 +240,30 @@
+ 
+ #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+ static void apply_resolution_scaling(struct input_listener_data *data, struct input_event *evt) {
+-    int16_t *remainder;
+-    uint8_t div;
+-
+-    switch (evt->code) {
+-    case INPUT_REL_WHEEL:
+-        remainder = &data->wheel_remainder;
+-        div = (16 - zmk_pointing_resolution_multipliers_get_current_profile().wheel);
+-        break;
+-    case INPUT_REL_HWHEEL:
+-        remainder = &data->h_wheel_remainder;
+-        div = (16 - zmk_pointing_resolution_multipliers_get_current_profile().hor_wheel);
+-        break;
+-    default:
++    if (evt->type != INPUT_EV_REL) {
+         return;
+     }
+-
+-    int16_t val = evt->value + *remainder;
+-    int16_t scaled = val / (int16_t)div;
+-    *remainder = val - (scaled * (int16_t)div);
+-    evt->value = val;
++    const bool vertical = evt->code == INPUT_REL_WHEEL || evt->code == 0x0b;
++    const bool horizontal = evt->code == INPUT_REL_HWHEEL || evt->code == 0x0c;
++    if (!vertical && !horizontal) {
++        return;
++    }
++
++    const struct zmk_pointing_resolution_multipliers host =
++        zmk_pointing_resolution_multipliers_get_current_profile();
++    const int factor = 1 + (vertical ? host.wheel : host.hor_wheel);
++    if (evt->code == INPUT_REL_WHEEL || evt->code == INPUT_REL_HWHEEL) {
++        /* Legacy sources such as the encoder already report whole detents. */
++        evt->value = CLAMP(evt->value * factor, INT16_MIN, INT16_MAX);
++        return;
++    }
++
++    /* REL_WHEEL_HI_RES / REL_HWHEEL_HI_RES: 120 units make one detent. */
++    int16_t *remainder = vertical ? &data->wheel_remainder : &data->h_wheel_remainder;
++    const int32_t value = evt->value * factor + *remainder;
++    evt->value = value / 120;
++    *remainder = value % 120;
++    evt->code = vertical ? INPUT_REL_WHEEL : INPUT_REL_HWHEEL;
+ }
+ #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+ 
+--- a/app/src/hid.c
++++ b/app/src/hid.c
+@@ -445,7 +445,7 @@
+     LOG_DBG("Mouse movement updated to %d/%d", mouse_report.body.d_x, mouse_report.body.d_y);
+ }
+ 
+-void zmk_hid_mouse_scroll_set(int8_t hwheel, int8_t wheel) {
++void zmk_hid_mouse_scroll_set(int16_t hwheel, int16_t wheel) {
+     mouse_report.body.d_scroll_x = hwheel;
+     mouse_report.body.d_scroll_y = wheel;
+ 
+--- a/app/include/zmk/hid.h
++++ b/app/include/zmk/hid.h
+@@ -377,7 +377,7 @@
+ int zmk_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons);
+ int zmk_hid_mouse_buttons_release(zmk_mouse_button_flags_t buttons);
+ void zmk_hid_mouse_movement_set(int16_t x, int16_t y);
+-void zmk_hid_mouse_scroll_set(int8_t x, int8_t y);
++void zmk_hid_mouse_scroll_set(int16_t x, int16_t y);
+ void zmk_hid_mouse_movement_update(int16_t x, int16_t y);
+ void zmk_hid_mouse_scroll_update(int8_t x, int8_t y);
+ void zmk_hid_mouse_clear(void);

@@ -101,6 +101,19 @@ jobs:
         working-directory: ${{ env.base_dir }}
         run: python3 "${GITHUB_WORKSPACE}/scripts/patch-zmk-aml.py" zmk
 
+      - name: Apply negotiated wheel resolution support
+        working-directory: ${{ env.base_dir }}
+        shell: bash -eu {0}
+        run: |
+          apply_patch() {
+            local repo="$1" patch_file="$GITHUB_WORKSPACE/scripts/$2-high-resolution.patch"
+            if ! git -C "$repo" apply --reverse --check "$patch_file" 2>/dev/null; then
+              git -C "$repo" apply "$patch_file"
+            fi
+          }
+          apply_patch zmk zmk
+          apply_patch zmk-input-processor-scroll-inertia inertia
+
       - name: West Zephyr export
         working-directory: ${{ env.base_dir }}
         run: west zephyr-export

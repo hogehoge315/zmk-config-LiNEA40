@@ -16,31 +16,16 @@ include:
     shield: LiNEA40_right rgbled_adapter
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=1
-    artifact-name: LiNEA40-right-01-short-normal
+    artifact-name: LiNEA40-right-A-smooth-short
   - board: seeeduino_xiao_ble
     shield: LiNEA40_right rgbled_adapter
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=2
-    artifact-name: LiNEA40-right-02-short-light
+    artifact-name: LiNEA40-right-B-smooth-quicker
   - board: seeeduino_xiao_ble
     shield: LiNEA40_right rgbled_adapter
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=3
-    artifact-name: LiNEA40-right-03-standard-normal
-  - board: seeeduino_xiao_ble
-    shield: LiNEA40_right rgbled_adapter
-    snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=4
-    artifact-name: LiNEA40-right-04-standard-light
-  - board: seeeduino_xiao_ble
-    shield: LiNEA40_right rgbled_adapter
-    snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=5
-    artifact-name: LiNEA40-right-05-long-normal
-  - board: seeeduino_xiao_ble
-    shield: LiNEA40_right rgbled_adapter
-    snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DDTS_EXTRA_CPPFLAGS=-DTAB_SCROLL_PROFILE=6
-    artifact-name: LiNEA40-right-06-long-light
+    artifact-name: LiNEA40-right-C-smooth-quickest
   - board: seeeduino_xiao_ble
     shield: settings_reset
