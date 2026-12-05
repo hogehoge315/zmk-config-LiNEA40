@@ -61,6 +61,55 @@ static int64_t filter_reversal(int64_t angle, int64_t now, uint8_t layer) {
     return angle;
 }
 
+/* Distribute measured travel over three reports. Keep two future slots;
+ * new samples add to them, never extend the queue or predict more travel. */
+#define REPORT_INTERVAL_MS 8
+static K_MUTEX_DEFINE(output_lock);
+static const struct device *wheel_device;
+static uint16_t wheel_axis;
+static int wheel_sign;
+static int due_next, due_last;
+
+static void send_units(int units) {
+    if (units) {
+        input_report_rel(wheel_device, wheel_axis, units, true, K_FOREVER);
+    }
+}
+
+static void deliver_due(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(wheel_work, deliver_due);
+
+static void deliver_due(struct k_work *work) {
+    k_mutex_lock(&output_lock, K_FOREVER);
+    send_units(due_next);
+    due_next = due_last;
+    due_last = 0;
+    if (due_next) {
+        k_work_schedule(&wheel_work, K_MSEC(REPORT_INTERVAL_MS));
+    }
+    k_mutex_unlock(&output_lock);
+}
+
+static void distribute(const struct device *dev, uint16_t axis, int units) {
+    const int sign = units > 0 ? 1 : -1;
+    k_mutex_lock(&output_lock, K_FOREVER);
+    if (axis != wheel_axis || sign != wheel_sign) {
+        /* A confirmed reversal or axis switch supersedes undelivered travel. */
+        due_next = due_last = 0;
+    }
+    wheel_device = dev;
+    wheel_axis = axis;
+    wheel_sign = sign;
+    const int third = units / 3;
+    send_units(units - 2 * third);
+    due_next += third;
+    due_last += third;
+    if (due_next) {
+        k_work_schedule(&wheel_work, K_MSEC(REPORT_INTERVAL_MS));
+    }
+    k_mutex_unlock(&output_lock);
+}
+
 static int accept(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
                   const struct zmk_sensor_config *config, size_t count,
                   const struct zmk_sensor_channel_data *channels) {
@@ -93,8 +142,8 @@ static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
         const int units = encoder_direct_accumulate(&remainder[horizontal],
             direction > 0 ? magnitude : -magnitude, CONFIG_LINEA40_ENCODER_DETENTS_PER_TURN * 120);
         if (units) {
-            input_report_rel(zmk_behavior_get_binding(binding->behavior_dev),
-                             horizontal ? REL_HWHEEL_HI_RES : REL_WHEEL_HI_RES, units, true, K_FOREVER);
+            distribute(zmk_behavior_get_binding(binding->behavior_dev),
+                       horizontal ? REL_HWHEEL_HI_RES : REL_WHEEL_HI_RES, units);
         }
     }
     return ZMK_BEHAVIOR_OPAQUE;
