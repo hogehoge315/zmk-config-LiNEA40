@@ -15,6 +15,41 @@
 static int64_t sample_angle;
 static int64_t remainder[2];
 
+/* At 24 encoder steps per turn, two steps distinguish a reversal from
+ * an isolated opposite edge. A pause starts a fresh gesture. */
+#define REVERSAL_ANGLE (2 * ENCODER_TURN_UDEG / DT_PROP(DT_NODELABEL(left_encoder), steps))
+#define NEW_GESTURE_MS 100
+
+static int64_t filter_reversal(int64_t angle, int64_t now, uint8_t layer) {
+    static int direction;
+    static int64_t pending, last_time;
+    static uint8_t last_layer;
+    if (!angle) {
+        return 0;
+    }
+
+    const int sign = angle > 0 ? 1 : -1;
+    if (!direction || layer != last_layer || now - last_time >= NEW_GESTURE_MS) {
+        direction = sign;
+        pending = 0;
+    }
+    last_time = now;
+    last_layer = layer;
+    if (direction == sign) {
+        pending = 0;
+        return angle;
+    }
+
+    pending += angle;
+    if (pending > -REVERSAL_ANGLE && pending < REVERSAL_ANGLE) {
+        return 0;
+    }
+    direction = sign;
+    angle = pending;
+    pending = 0;
+    return angle;
+}
+
 static int accept(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
                   const struct zmk_sensor_config *config, size_t count,
                   const struct zmk_sensor_channel_data *channels) {
@@ -38,10 +73,11 @@ static int process(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
             return ZMK_BEHAVIOR_OPAQUE;
         }
     }
-    const uint32_t param = sample_angle > 0 ? binding->param1 : binding->param2;
+    const int64_t angle = filter_reversal(sample_angle, event.timestamp, event.layer);
+    const uint32_t param = angle > 0 ? binding->param1 : binding->param2;
     const bool horizontal = MOVE_X_DECODE(param) != 0;
     const int direction = horizontal ? MOVE_X_DECODE(param) : MOVE_Y_DECODE(param);
-    const int64_t magnitude = sample_angle < 0 ? -sample_angle : sample_angle;
+    const int64_t magnitude = angle < 0 ? -angle : angle;
     if (direction && magnitude) {
         const int units = encoder_direct_accumulate(&remainder[horizontal],
             direction > 0 ? magnitude : -magnitude, CONFIG_LINEA40_ENCODER_DETENTS_PER_TURN * 120);
