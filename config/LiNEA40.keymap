@@ -8,6 +8,14 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
 
+#include "tab_scroll_layers.h"
+
+#define TAB_PAD_BINDINGS \
+    &trans  &trans  &trans  &trans  &trans  &kp PLUS  &kp ASTERISK  &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9 \
+    &trans  &trans  &trans  &tab_scroll TAB_VERTICAL  &trans  &kp MINUS  &kp SLASH  &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6 \
+    &trans  &trans  &trans  &tab_scroll TAB_HORIZONTAL  &trans  &kp EQUAL  &kp COLON  &kp KP_NUMBER_1  &kp KP_NUMBER_2  &kp KP_NUMBER_3 \
+    &trans  &tab_scroll TAB_FREE  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp KP_NUMBER_0  &kp PERIOD
+
 #define MOUSE 1
 #define MARK 2
 #define CURSOR 3
@@ -205,6 +213,19 @@
     };
 
     behaviors {
+        tab_lt: tab_layer_tap {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <175>;
+            bindings = <&tab_scroll>, <&kp>;
+        };
+
+        tab_scroll: tab_scroll {
+            compatible = "linea40,behavior-tab-scroll";
+            #binding-cells = <1>;
+        };
+
         re_kp: sensor_rotate_kp {
             compatible = "zmk,behavior-sensor-rotate-var";
             #sensor-binding-cells = <2>;
@@ -382,7 +403,7 @@
 &kp Q             &kp W         &kp E  &kp R               &kp T                                    &kp Y         &kp U  &kp I      &kp O              &kp P
 &kp A             &kp S         &kp D  &kp F               &kp G                                    &kp H         &kp J  &kp K      &kp L              &kp MINUS
 &mt LEFT_SHIFT Z  &kp X         &kp C  &kp V               &kp B                                    &kp N         &kp M  &kp COMMA  &kp DOT            &mt RIGHT_SHIFT SLASH
-&kp TAB           &kp LEFT_ALT  &none  &mtkana LEFT_GUI 0  &kp LCTRL  &kp SPACE    &lt 3 BACKSPACE  &lt 2 RETURN         &mo 4      &kp RIGHT_COMMAND  &kp RIGHT_ALT
+&tab_lt TAB_GATE TAB  &kp LEFT_ALT  &none  &mtkana LEFT_GUI 0  &kp LCTRL  &kp SPACE    &lt 3 BACKSPACE  &lt 2 RETURN         &mo 4      &kp RIGHT_COMMAND  &kp RIGHT_ALT
             >;
 
             sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
@@ -448,6 +469,20 @@
 &trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans          &trans  &trans  &trans
             >;
+        };
+        tab_pad_free {
+            bindings = <TAB_PAD_BINDINGS>;
+            sensor-bindings = <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>;
+        };
+
+        tab_pad_vertical {
+            bindings = <TAB_PAD_BINDINGS>;
+            sensor-bindings = <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>;
+        };
+
+        tab_pad_horizontal {
+            bindings = <TAB_PAD_BINDINGS>;
+            sensor-bindings = <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>;
         };
     };
 };
